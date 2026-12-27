@@ -1,0 +1,14 @@
+/* Only release the portal's fixed height when this extension has added content. */
+#page_content_inner .md-card-hover:has(> qalam-academic-card:not([data-empty])) {
+  height: auto !important;
+  min-height: 122px;
+  position: relative;
+}
+#page_content_inner qalam-academic-card {
+  display: block;
+  min-width: 0;
+}
+
+#page_content_inner qalam-academic-card[data-empty] {
+  display: none;
+}

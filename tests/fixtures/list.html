@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Sanitized QA Feedback</title>
+<style>body{background:#dbe0ea;font:16px Arial;padding:20px} .uk-switcher>li:not(.uk-active){display:none} .classCards{display:inline-block;background:#476ec2;color:white;margin:10px;padding:12px;border-radius:8px} .uk-text-small{display:block;font-size:12px}a{color:inherit}</style>
+<h1>QA Feedback · Local fixture</h1>
+<ul class="uk-tab" data-uk-tab="connect:'#fixture'">
+<li><a>Course Feedback</a></li><li><a>Teacher Feedback</a></li><li><a>General Survey</a></li><li><a>Graduating Survey</a></li>
+<li class="uk-tab-responsive"><a>Course Feedback</a></li></ul>
+<ul class="uk-switcher" id="fixture"><li class="uk-active"></li><li></li><li></li><li></li></ul>
+<script>
+const names=['Alex Rivera','Mina Park','Robin Shah','Eli Patel','Avery Brooks','Alex Chen'];
+const courses=['Design Foundations','Visual Communication','Research Methods','Systems Design','Writing Workshop','Design Foundations'];
+const panels=[...document.querySelectorAll('#fixture>li')];
+function makeCard(type,index,state) {
+  const card=document.createElement('ul');card.className='classCards';
+  const field=(l,v)=>'<li><div class="md-list-content">'+(v?'<span class="md-list-heading">'+v+'</span>':'')+'<span class="uk-text-small">'+l+'</span></div></li>';
+  card.innerHTML='<li><a class="md-list-addon-element" href="/survey/'+type+'/'+index+'">Open</a><div class="md-list-content">Local evaluation</div></li>'+
+    field('Course',courses[index])+field('Teacher',names[index])+field('Deadline','Local fixture')+field('Status',state);
+  return card;
+}
+for(const [i,type] of ['Course','Teacher'].entries()){
+  names.forEach((n,j)=>panels[i].append(makeCard(type,j,j===4?'Completed':j===5&&i===0?'':'Not Submitted')));
+}
+panels[3].append(makeCard('Other',1,'Not Submitted'));
+</script>

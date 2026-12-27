@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><title>Local survey simulation</title>
+<style>.d-none{display:none}.o_survey_selected{background:#4c5}td{min-width:38px;height:20px;background:#eee} th{text-align:left}body{font:14px Arial}</style>
+<script src="/extension/schema.js"></script>
+<h1 class="o_survey_main_title"></h1>
+<form role="form" method="post" data-questions-layout="one_page" data-is-start-screen="True">
+<div class="o_survey_start"><button type="submit" value="start">Start Survey</button></div>
+</form>
+<script>
+const form=document.querySelector('form');
+const type=location.pathname.split('/')[2];
+const scale=['Poor','Good','Avg','Excellent','V Good'];
+const base=Math.floor(Math.random()*1000000)+1000;
+document.querySelector('.o_survey_main_title').textContent=type+' Evaluation';
+window.starts=0;
+window.submissions=0;
+function build(kind) {
+  form.removeAttribute('data-is-start-screen');
+  const titles=QP.questions[kind].map(topic => 'Sample ' + topic);
+  form.innerHTML='<div class="js_question-wrapper" data-required="True" id="501"><h3>'+kind+' Evaluation *</h3>'+
+    '<table data-name="501" data-question-type="matrix" class="o_survey_question_matrix"><thead><tr><th></th>'+
+    scale.map(r=>'<th>'+r+'</th>').join('')+'</tr></thead><tbody>'+
+    titles.map((q,i)=>'<tr><th>'+q+'</th>'+scale.map((_,j)=>
+      '<td class="o_survey_matrix_btn"><input class="d-none" type="radio" data-row-id="'+(90+i)+'" name="501_'+(90+i)+'" value="'+(base+7*j)+'"></td>').join('')+'</tr>').join('')+
+    '</tbody></table><div class="o_survey_question_error"></div></div>'+
+    '<div class="js_question-wrapper" data-required="True" id="502"><h3>Comments *</h3><div class="o_survey_comment_container">'+
+    '<textarea name="502" data-question-type="text_box"></textarea></div></div><button type="submit" value="finish">Submit</button><button class="d-none">Next</button>';
+  for(const cell of form.querySelectorAll('td'))cell.onclick=()=>{
+    for(const n of cell.parentElement.querySelectorAll('td'))n.classList.remove('o_survey_selected');
+    cell.classList.add('o_survey_selected');cell.querySelector('input').checked=true;
+  };
+}
+// The synthetic blank-status entry has a questionnaire but no start screen.
+if (location.pathname==='/survey/Course/5') build('Course');
+form.onsubmit=e=>{
+  e.preventDefault();
+  if(e.submitter.value==='start'){
+    window.starts++;
+    if (window.startFault==='error') {
+      const error=document.createElement('p');
+      error.className='alert-danger';error.textContent='Could not start';
+      form.append(error);
+      return;
+    }
+    if(window.startFault==='timeout')return;
+    if (window.startDelay) setTimeout(()=>build(type),window.startDelay);
+    else build(type);
+    return;
+  }
+  window.submissions++;
+  window.receipt=[...form.querySelectorAll('input:checked')].map(input=>scale[input.parentElement.cellIndex-1]);
+  window.note=form.querySelector('textarea').value;
+  if(window.failure==='invalid'){form.querySelector('.o_survey_question_error').textContent='Required';return;}
+  if(window.failure==='timeout')return;
+  setTimeout(()=>{form.innerHTML='<div class="o_survey_finished">Thank you <a href="/survey/print/local">review your answers</a></div>';},window.receiptDelay||80);
+};
+</script>

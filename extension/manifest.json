@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Qalam+",
+  "version": "0.6.1",
+  "description": "Inline attendance and grade comparisons, plus local feedback review for NUST Qalam.",
+  "permissions": ["storage"],
+  "action": { "default_title": "Qalam+ appearance", "default_popup": "appearance.html" },
+  "background": { "service_worker": "worker.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://qalam.nust.edu.pk/student/qa/feedback*"],
+      "js": ["schema.js", "comments.js", "list.js", "batch.js", "styles.js", "panel.js", "main.js"]
+    },
+    {
+      "matches": ["https://qalam.nust.edu.pk/survey/*"],
+      "js": ["schema.js", "survey.js", "agent.js"]
+    },
+    {
+      "matches": [
+        "https://qalam.nust.edu.pk/student/dashboard",
+        "https://qalam.nust.edu.pk/student/attendance",
+        "https://qalam.nust.edu.pk/student/results",
+        "https://qalam.nust.edu.pk/student/results/",
+        "https://qalam.nust.edu.pk/student/course/gradebook/*",
+        "https://qalam.nust.edu.pk/student/course/attendance/*"
+      ],
+      "run_at": "document_end",
+      "css": ["academic-host.css"],
+      "js": ["academic-math.js", "academic-source.js", "academic-style.js", "academic-ui.js", "academic.js"]
+    },
+    {
+      "matches": [
+        "https://qalam.nust.edu.pk/student/*",
+        "https://qalam.nust.edu.pk/survey/*",
+        "https://qalam.nust.edu.pk/load/page",
+        "https://qalam.nust.edu.pk/load/rating",
+        "https://qalam.nust.edu.pk/odoocms_security_refund/security_refund",
+        "https://qalam.nust.edu.pk/fee/installments/form",
+        "https://qalam.nust.edu.pk/scholarship/refund/requests"
+      ],
+      "run_at": "document_start",
+      "css": ["dashboard.css", "portal.css"],
+      "js": ["preferences.js", "course-icons.js", "appearance-ui.js", "theme.js"]
+    }
+  ]
+}
